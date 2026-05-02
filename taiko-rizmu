@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ばんざいろう太鼓リズムゲーム</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background: linear-gradient(120deg, #ff9a9e, #fad0c4);
+}
+
+/* ヘッダー */
+header {
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+    position: relative;
+    transition: 0.3s;
+}
+
+/* 管理者モード時 */
+.adminMode {
+    background: #222 !important;
+}
+
+/* 管理者表示 */
+#adminLabel {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    font-size: 12px;
+    display: none;
+}
+
+/* 右上ログイン */
+#adminBox {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+}
+
+#adminBox input {
+    width: 80px;
+    padding: 3px;
+    font-size: 12px;
+}
+
+#adminBox button {
+    padding: 3px 6px;
+    font-size: 12px;
+}
+
+/* 投稿 */
+#editor {
+    display: none;
+    background: rgba(255,255,255,0.95);
+    margin: 10px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+input, textarea, select {
+    width: 100%;
+    margin: 5px 0;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+}
+
+/* セクション */
+.section {
+    margin: 20px;
+}
+
+.section h2 {
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+/* 投稿表示 */
+.update {
+    background: white;
+    margin: 10px 0;
+    padding: 20px;
+    border-radius: 15px;
+    font-size: 18px;
+}
+
+/* 通知 */
+#notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #06c755;
+    color: white;
+    padding: 15px;
+    border-radius: 15px;
+    display: none;
+    animation: fade 0.3s;
+}
+
+@keyframes fade {
+    from {opacity:0; transform:translateY(-10px);}
+    to {opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<header id="header">
+<span id="adminLabel">● 管理者モード</span>
+🎵 ばんざいろう太鼓リズムゲーム アプデ情報サイト
+
+<div id="adminBox">
+    <input type="password" id="code" placeholder="code">
+    <button onclick="login()">OK</button>
+</div>
+</header>
+
+<!-- 投稿 -->
+<div id="editor">
+    <h3>投稿</h3>
+    <select id="type">
+        <option value="notice">お知らせ</option>
+        <option value="update">アプデ情報</option>
+    </select>
+    <input type="text" id="title" placeholder="タイトル">
+    <textarea id="desc" placeholder="内容"></textarea>
+    <input type="text" id="url" placeholder="URL">
+    <button onclick="post()">投稿</button>
+
+    <button onclick="logout()" style="background:#ff4d4d;color:white;">
+        閉じる
+    </button>
+</div>
+
+<!-- 通知 -->
+<div id="notification"></div>
+
+<!-- 表示 -->
+<div class="section">
+    <h2>📢 お知らせ</h2>
+    <div id="noticeList"></div>
+</div>
+
+<div class="section">
+    <h2>🎮 アプデ情報</h2>
+    <div id="updateList"></div>
+</div>
+
+<script>
+const ADMIN_CODE = "admin";
+let data = JSON.parse(localStorage.getItem("data")) || [];
+
+/* ログイン */
+function login(){
+    if(code.value === ADMIN_CODE){
+        editor.style.display = "block";
+        header.classList.add("adminMode");
+        adminLabel.style.display = "block";
+        showNotification("管理者ログイン成功！");
+    } else {
+        showNotification("コードが違う！");
+    }
+}
+
+/* ログアウト */
+function logout(){
+    editor.style.display = "none";
+    header.classList.remove("adminMode");
+    adminLabel.style.display = "none";
+    code.value = "";
+    showNotification("ログアウトしました");
+}
+
+/* 投稿 */
+function post(){
+    const item = {
+        type: type.value,
+        title: title.value,
+        desc: desc.value,
+        url: url.value,
+        date: new Date().toLocaleString()
+    };
+
+    data.unshift(item);
+    localStorage.setItem("data", JSON.stringify(data));
+
+    showNotification("新しい投稿！");
+    render();
+}
+
+/* 表示 */
+function render(){
+    noticeList.innerHTML = "";
+    updateList.innerHTML = "";
+
+    data.forEach(d=>{
+        const html = `
+        <div class="update">
+            <h3>${d.title}</h3>
+            <p>${d.desc}</p>
+            ${d.url ? `<a href="${d.url}" target="_blank">▶ 詳しく見る</a>` : ""}
+            <br><small>${d.date}</small>
+        </div>
+        `;
+
+        if(d.type === "notice"){
+            noticeList.innerHTML += html;
+        } else {
+            updateList.innerHTML += html;
+        }
+    });
+}
+
+/* 通知 */
+function showNotification(text){
+    notification.innerText = text;
+    notification.style.display = "block";
+    setTimeout(()=>notification.style.display="none",3000);
+}
+
+render();
+</script>
+
+</body>
+</html>
